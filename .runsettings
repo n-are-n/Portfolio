@@ -3,7 +3,7 @@
   <RunConfiguration>
     <MaxCpuCount>0</MaxCpuCount>
     <TestSessionTimeout>300000</TestSessionTimeout>
-    <ResultsDirectory>./TestResults</ResultsDirectory>
+    <ResultsDirectory>./Reports</ResultsDirectory>
   </RunConfiguration>
 
   <LoggerRunSettings>
