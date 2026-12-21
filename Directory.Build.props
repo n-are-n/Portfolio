@@ -24,10 +24,18 @@
   <PropertyGroup Condition="'$(MSBuildProjectName)' == 'Portfolio.Api.UnitTests' Or '$(MSBuildProjectName)' == 'Portfolio.Api.IntegrationTests'">
     <IsPackable>false</IsPackable>
     <RunSettingsFilePath>$(MSBuildThisFileDirectory).runsettings</RunSettingsFilePath>
-    <VSTestResultsDirectory>$(MSBuildThisFileDirectory)TestResults/$(MSBuildProjectName)</VSTestResultsDirectory>
     <CollectCoverage>true</CollectCoverage>
     <CoverletOutputFormat>json,lcov,opencover,cobertura,teamcity</CoverletOutputFormat>
-    <CoverletOutput>$(MSBuildThisFileDirectory)TestResults/$(MSBuildProjectName)/</CoverletOutput>
     <SkipAutoProps>true</SkipAutoProps>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(MSBuildProjectName)' == 'Portfolio.Api.UnitTests'">
+    <VSTestResultsDirectory>$(MSBuildThisFileDirectory)Reports/Unit</VSTestResultsDirectory>
+    <CoverletOutput>$(MSBuildThisFileDirectory)Reports/Unit/</CoverletOutput>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(MSBuildProjectName)' == 'Portfolio.Api.IntegrationTests'">
+    <VSTestResultsDirectory>$(MSBuildThisFileDirectory)Reports/Integration</VSTestResultsDirectory>
+    <CoverletOutput>$(MSBuildThisFileDirectory)Reports/Integration/</CoverletOutput>
   </PropertyGroup>
 </Project>
