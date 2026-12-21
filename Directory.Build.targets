@@ -1,0 +1,20 @@
+<Project>
+  <Target Name="PreventPackingTestProjects"
+          BeforeTargets="GenerateNuspec"
+          Condition="'$(MSBuildProjectName)' == 'Portfolio.Api.UnitTests' Or '$(MSBuildProjectName)' == 'Portfolio.Api.IntegrationTests'">
+    <Error Condition="'$(IsPackable)' != 'false'"
+           Text="Test projects must not be packed as NuGet packages." />
+  </Target>
+
+  <Target Name="PreventPublishingTestProjects"
+          BeforeTargets="PrepareForPublish"
+          Condition="'$(MSBuildProjectName)' == 'Portfolio.Api.UnitTests' Or '$(MSBuildProjectName)' == 'Portfolio.Api.IntegrationTests'">
+    <Error Text="Test projects must not be published." />
+  </Target>
+
+  <Target Name="PreventDebugPublish"
+          BeforeTargets="PrepareForPublish"
+          Condition="'$(Configuration)' != 'Release' And '$(MSBuildProjectName)' != 'Portfolio.Api.UnitTests' And '$(MSBuildProjectName)' != 'Portfolio.Api.IntegrationTests'">
+    <Error Text="Publishing requires a Release configuration; current configuration is $(Configuration)." />
+  </Target>
+</Project>

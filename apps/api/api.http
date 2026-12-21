@@ -1,0 +1,6 @@
+@apiHostAddress = http://localhost:5017
+
+###
+# @name HealthCheck
+GET {{apiHostAddress}}/health
+Accept: application/json

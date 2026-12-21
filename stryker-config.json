@@ -1,0 +1,38 @@
+{
+  "stryker-config": {
+    "project-info": {
+      "name": "github.com/n-are-n/Portfolio",
+      "module": "Portfolio.Api",
+      "version": "master"
+    },
+    "project": "api.csproj",
+    "test-projects": [
+      "../../tests/Portfolio.Api.IntegrationTests/Portfolio.Api.IntegrationTests.csproj"
+    ],
+    "mutate": [
+      "**/*.cs",
+      "!DTOs/**/*",
+      "!Models/**/*",
+      "!Datas/**/*",
+      "!**/Program.cs"
+    ],
+    "mutation-level": "Complete",
+    "ignore-methods": [
+      "Log*"
+    ],
+    "coverage-analysis": "all",
+    "break-on-initial-test-failure": true,
+    "thresholds": {
+      "high": 75,
+      "low": 60
+    },
+    "reporters": [
+      "markdown",
+      "json",
+      "html",
+      "cleartext",
+      "cleartexttree"
+    ],
+    "verbosity": "trace"
+  }
+}

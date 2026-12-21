@@ -1,0 +1,22 @@
+# .NET build output
+**/bin/
+**/obj/
+**/TestResults/
+*.user
+*.suo
+.vs/
+
+# Frontend dependencies and build output
+**/node_modules/
+**/dist/
+**/coverage/
+
+# Mutation testing output
+**/StrykerOutput/
+**/.stryker-tmp/
+
+# Local environment and IDE files
+.DS_Store
+**/.env
+**/.env.*
+!**/.env.example

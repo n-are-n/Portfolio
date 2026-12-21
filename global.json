@@ -1,0 +1,12 @@
+{
+  "sdk": {
+    "version": "11.0.101",
+    "rollForward": "latestFeature",
+    "allowPrerelease": false,
+    "paths": [
+      ".dotnet",
+      "$host$"
+    ],
+    "errorMessage": "The required .NET SDK was not found. Install .NET SDK 11.0.101 or a compatible later feature-band SDK."
+  }
+}
