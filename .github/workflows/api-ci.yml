@@ -53,7 +53,7 @@ jobs:
               directory = Path("Reports") / suite
               trx_files = list(directory.glob("*.trx"))
               if not trx_files:
-                  return None, None
+                  return None, None, []
 
               trx_file = max(trx_files, key=lambda path: path.stat().st_mtime)
               root = ET.parse(trx_file).getroot()
@@ -81,27 +81,43 @@ jobs:
                   + int(attributes.get("inconclusive", 0)),
                   "total": int(attributes.get("total", 0)),
               }
-              return results, coverage
+              test_cases = [
+                  element
+                  for element in root.iter()
+                  if element.tag.endswith("UnitTestResult")
+              ]
+              return results, coverage, test_cases
 
           summary = Path(os.environ["GITHUB_STEP_SUMMARY"])
           with summary.open("a", encoding="utf-8") as output:
               output.write("## API test results\n\n")
-              output.write("| Suite | Result | Passed | Failed | Skipped | Total | Line coverage | Branch coverage |\n")
-              output.write("| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |\n")
 
               for suite, label in (("Unit", "Unit"), ("Integration", "Integration")):
-                  results, coverage = report_for(suite)
+                  results, coverage, test_cases = report_for(suite)
+                  output.write(f"### {label} test report\n\n")
                   if results is None:
-                      output.write(f"| {label} | No TRX report | - | - | - | - | - | - |\n")
+                      output.write("No TRX report was generated.\n\n")
                       continue
 
                   result = "Passed" if results["failed"] == 0 else "Failed"
                   line_coverage, branch_coverage = coverage or ("-", "-")
                   output.write(
-                      f"| {label} | {result} | {results['passed']} | {results['failed']} "
-                      f"| {results['skipped']} | {results['total']} "
-                      f"| {line_coverage} | {branch_coverage} |\n"
+                      f"**Result:** {result} "
+                      f"({results['passed']} passed, {results['failed']} failed, "
+                      f"{results['skipped']} skipped; {results['total']} total)\n\n"
                   )
+                  output.write("| Coverage metric | Result |\n| --- | ---: |\n")
+                  output.write(f"| Line coverage | {line_coverage} |\n")
+                  output.write(f"| Branch coverage | {branch_coverage} |\n\n")
+                  output.write("| Test case | Outcome |\n| --- | --- |\n")
+                  if test_cases:
+                      for test_case in test_cases:
+                          name = test_case.get("testName", "Unnamed test").replace("|", "\\|")
+                          outcome = test_case.get("outcome", "Unknown")
+                          output.write(f"| {name} | {outcome} |\n")
+                  else:
+                      output.write("| No test cases were reported | - |\n")
+                  output.write("\n")
 
               mutation_report = Path("StrykerOutput/reports/mutation-report.md")
               output.write("\n## Mutation test report\n\n")
