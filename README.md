@@ -13,8 +13,9 @@ docker compose -f apps/api/docker-compose.yml up --build
 The API is available at `http://localhost:5017`; stop it with
 `docker compose -f apps/api/docker-compose.yml down`.
 
-The API CI workflow runs the solution tests, collects coverage reports,
-publishes the API, and builds the Docker image on pushes and pull requests.
+The API CI workflow runs unit, integration, and mutation tests, publishes the
+API, and builds the Docker image on pushes and pull requests. Test counts,
+coverage, and the Stryker report are included in the Actions job summary.
 
 Running either test project with `dotnet test` collects code coverage.
 Each project writes JSON, LCOV, OpenCover, and Cobertura files under

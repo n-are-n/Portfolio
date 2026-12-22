@@ -24,10 +24,91 @@ jobs:
           global-json-file: global.json
 
       - name: Restore dependencies
+        id: restore
         run: dotnet restore Portfolio.slnx
 
-      - name: Run tests and collect coverage
-        run: dotnet test Portfolio.slnx --configuration Release --no-restore
+      - name: Run unit tests
+        run: dotnet test tests/Portfolio.Api.UnitTests/Portfolio.Api.UnitTests.csproj --configuration Release --no-restore
+
+      - name: Run integration tests
+        if: ${{ !cancelled() && steps.restore.outcome == 'success' }}
+        run: dotnet test tests/Portfolio.Api.IntegrationTests/Portfolio.Api.IntegrationTests.csproj --configuration Release --no-restore
+
+      - name: Restore .NET tools
+        run: dotnet tool restore
+
+      - name: Run mutation tests
+        working-directory: apps/api
+        run: dotnet stryker --config-file ../../stryker-config.json --version "$GITHUB_SHA" --output ../../StrykerOutput
+
+      - name: Add test reports to job summary
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+
+          def report_for(suite):
+              directory = Path("Reports") / suite
+              trx_files = list(directory.glob("*.trx"))
+              if not trx_files:
+                  return None, None
+
+              trx_file = max(trx_files, key=lambda path: path.stat().st_mtime)
+              root = ET.parse(trx_file).getroot()
+              counters = next(
+                  (element for element in root.iter() if element.tag.endswith("Counters")),
+                  None,
+              )
+              if counters is None:
+                  raise RuntimeError(f"No test counters in {trx_file}")
+
+              coverage_file = directory / "coverage.cobertura.xml"
+              coverage = None
+              if coverage_file.exists():
+                  coverage_root = ET.parse(coverage_file).getroot()
+                  coverage = (
+                      f"{float(coverage_root.get('line-rate', 0)) * 100:.1f}%",
+                      f"{float(coverage_root.get('branch-rate', 0)) * 100:.1f}%",
+                  )
+
+              attributes = counters.attrib
+              results = {
+                  "passed": int(attributes.get("passed", 0)),
+                  "failed": int(attributes.get("failed", 0)),
+                  "skipped": int(attributes.get("notExecuted", 0))
+                  + int(attributes.get("inconclusive", 0)),
+                  "total": int(attributes.get("total", 0)),
+              }
+              return results, coverage
+
+          summary = Path(os.environ["GITHUB_STEP_SUMMARY"])
+          with summary.open("a", encoding="utf-8") as output:
+              output.write("## API test results\n\n")
+              output.write("| Suite | Result | Passed | Failed | Skipped | Total | Line coverage | Branch coverage |\n")
+              output.write("| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |\n")
+
+              for suite, label in (("Unit", "Unit"), ("Integration", "Integration")):
+                  results, coverage = report_for(suite)
+                  if results is None:
+                      output.write(f"| {label} | No TRX report | - | - | - | - | - | - |\n")
+                      continue
+
+                  result = "Passed" if results["failed"] == 0 else "Failed"
+                  line_coverage, branch_coverage = coverage or ("-", "-")
+                  output.write(
+                      f"| {label} | {result} | {results['passed']} | {results['failed']} "
+                      f"| {results['skipped']} | {results['total']} "
+                      f"| {line_coverage} | {branch_coverage} |\n"
+                  )
+
+              mutation_report = Path("StrykerOutput/reports/mutation-report.md")
+              output.write("\n## Mutation test report\n\n")
+              if mutation_report.exists():
+                  output.write(mutation_report.read_text(encoding="utf-8-sig"))
+              else:
+                  output.write("No mutation report was generated.\n")
 
       - name: Publish API
         run: dotnet publish apps/api/api.csproj --configuration Release --no-restore --output "$RUNNER_TEMP/api-publish"
@@ -40,5 +121,8 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: api-test-and-coverage-reports
-          path: Reports/
+          path: |
+            Reports/
+            StrykerOutput/reports/mutation-report.md
+            StrykerOutput/reports/mutation-report.html
           if-no-files-found: warn
