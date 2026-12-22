@@ -4,11 +4,35 @@ A Personal Portfolio Website
 The API's Scalar UI is available at `/scalar/v1` in the Development environment.
 The OpenAPI document is available at `/openapi/v1.json`.
 
+To build and run the API with Docker Compose from the repository root:
+
+```sh
+docker compose -f apps/api/docker-compose.yml up --build
+```
+
+The API is available at `http://localhost:5017`; stop it with
+`docker compose -f apps/api/docker-compose.yml down`.
+
+The API CI workflow runs the solution tests, collects coverage reports,
+publishes the API, and builds the Docker image on pushes and pull requests.
+
 Running either test project with `dotnet test` collects code coverage.
 Each project writes JSON, LCOV, OpenCover, and Cobertura files under
 `TestResults/<project-name>/`; TeamCity service messages are written to test
 output. The TRX test result is also kept in that project-specific directory.
 Coverage files are overwritten on each run.
+
+To run the tests, collect coverage, and publish the API before every commit,
+enable the repository's pre-commit hook once per clone:
+
+```sh
+git config core.hooksPath .githooks
+```
+
+The hook blocks the commit if either command fails. Coverage is collected by
+the test projects. Set Coverlet's `Threshold` in `Directory.Build.props` to
+enforce a minimum; its current value is `0`, so coverage percentage alone
+does not block a commit.
 
 The Stryker dashboard API key is read from `STRYKER_DASHBOARD_API_KEY`; do not
 store it in the repository. Set it in your terminal or CI secrets, then run

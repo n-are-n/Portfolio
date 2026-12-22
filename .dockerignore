@@ -1,0 +1,11 @@
+**/bin/
+**/obj/
+Assets/
+.dotnet/
+.git/
+Reports/
+StrykerOutput/
+**/StrykerOutput/
+**/node_modules/
+**/dist/
+**/.env*

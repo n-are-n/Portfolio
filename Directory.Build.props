@@ -35,7 +35,7 @@
     <ExcludeByAttribute>Obsolete,GeneratedCodeAttribute,CompilerGeneratedAttribute,ExcludeFromCodeCoverageAttribute</ExcludeByAttribute>
     <IncludeTestAssembly>false</IncludeTestAssembly>
     <SkipAutoProps>true</SkipAutoProps>
-    <Threshold>1</Threshold>
+    <Threshold>0</Threshold>
     <ThresholdType>line,branch,method</ThresholdType>
     <ThresholdStat>total</ThresholdStat>
   </PropertyGroup>

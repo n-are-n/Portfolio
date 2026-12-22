@@ -1,0 +1,14 @@
+#!/bin/sh
+set -eu
+
+repo_root=$(git rev-parse --show-toplevel)
+cd "$repo_root"
+
+dotnet test Portfolio.slnx --configuration Release
+
+publish_dir=$(mktemp -d)
+trap 'rm -rf "$publish_dir"' EXIT
+dotnet publish apps/api/api.csproj \
+    --configuration Release \
+    --no-restore \
+    --output "$publish_dir"

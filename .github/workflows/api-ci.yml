@@ -1,0 +1,41 @@
+name: API CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Restore dependencies
+        run: dotnet restore Portfolio.slnx
+
+      - name: Run tests and collect coverage
+        run: dotnet test Portfolio.slnx --configuration Release --no-restore
+
+      - name: Publish API
+        run: dotnet publish apps/api/api.csproj --configuration Release --no-restore --output "$RUNNER_TEMP/api-publish"
+
+      - name: Build API Docker image
+        run: docker build --file apps/api/Dockerfile --tag portfolio-api:ci .
+
+      - name: Upload test and coverage reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: api-test-and-coverage-reports
+          path: Reports/
+          if-no-files-found: warn
