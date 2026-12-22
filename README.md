@@ -37,7 +37,7 @@ does not block a commit.
 
 The Stryker dashboard API key is read from `STRYKER_DASHBOARD_API_KEY`; do not
 store it in the repository. Set it in your terminal or CI secrets, then run
-mutation testing from the API project directory:
+mutation testing from the repository root:
 
 ```sh
 cd apps/api
