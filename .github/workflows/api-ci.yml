@@ -141,4 +141,5 @@ jobs:
             Reports/
             StrykerOutput/reports/mutation-report.md
             StrykerOutput/reports/mutation-report.html
+            StrykerOutput/reports/mutation-report.json
           if-no-files-found: warn
