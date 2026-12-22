@@ -1,7 +1,10 @@
 {
   "stryker-config": {
-    "solution": "./Portfolio.slnx",
+    "solution": "../../Portfolio.slnx",
     "project": "api.csproj",
+    "test-projects": [
+      "../../tests/Portfolio.Api.IntegrationTests/Portfolio.Api.IntegrationTests.csproj"
+    ],
     "target-framework": "net11.0",
     "verbosity": "trace",
     "break-on-initial-test-failure": true,
