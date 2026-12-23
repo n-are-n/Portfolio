@@ -71,11 +71,14 @@ jobs:
       # Mutation testing runs only when earlier required steps have succeeded.
       - name: Run mutation tests
         working-directory: apps/api
-        run: >
-          dotnet stryker
-          --config-file ../../stryker-config.json
-          --version "$GITHUB_SHA"
-          --output ../../StrykerOutput
+        run: |
+          mkdir -p ../../StrykerOutput
+          set -o pipefail
+          dotnet stryker \
+            --config-file ../../stryker-config.json \
+            --version "$GITHUB_SHA" \
+            --output ../../StrykerOutput \
+            2>&1 | tee ../../StrykerOutput/stryker-console.log
 
       # Always summarize whatever reports were produced, including on test failures.
       - name: Add test reports to job summary
