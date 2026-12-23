@@ -5,6 +5,7 @@
 *.user
 *.suo
 .vs/
+Assets/
 
 # Frontend dependencies and build output
 **/node_modules/

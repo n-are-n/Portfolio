@@ -3,6 +3,7 @@
     "solution": "../../Portfolio.slnx",
     "project": "api.csproj",
     "test-projects": [
+      "../../tests/Portfolio.Api.UnitTests/Portfolio.Api.UnitTests.csproj",
       "../../tests/Portfolio.Api.IntegrationTests/Portfolio.Api.IntegrationTests.csproj"
     ],
     "target-framework": "net11.0",

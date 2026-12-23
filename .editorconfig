@@ -1,5 +1,14 @@
+# ==============================================================================
+# 🚀 EditorConfig
+# https://editorconfig.org
+# ==============================================================================
+
+# This is the top-most EditorConfig file; do not search higher directories
 root = true
 
+# ==============================================================================
+# 🌍 Global Settings (Applies to all files)
+# ==============================================================================
 [*]
 charset = utf-8
 end_of_line = lf
@@ -9,13 +18,47 @@ insert_final_newline = true
 trim_trailing_whitespace = true
 max_line_length = 120
 
+# ==============================================================================
+# 📦 Web Stack: TypeScript, HAML, Stylus, JSON, HTML
+# ==============================================================================
+[*.{ts,js,json,haml,styl,html,css,scss}]
+indent_style = space
+indent_size = 2
+
+# ==============================================================================
+# ⚙️ PowerShell Scripts
+# ==============================================================================
+[*.ps1]
+indent_style = space
+indent_size = 4
+
+# ==============================================================================
+# 📝 Markdown Files
+# ==============================================================================
+[*.md]
+trim_trailing_whitespace = false
+max_line_length = unset
+
+# ==============================================================================
+# 📄 XML, MSBuild, and Config Files
+# ==============================================================================
+[*.{xml,csproj,vbproj,fsproj,targets,props,config,resx}]
+indent_style = space
+indent_size = 2
+
+# ==============================================================================
+# 🟢 C# Core Settings & Formatting
+# ==============================================================================
 [*.cs]
 indent_style = space
 indent_size = 4
 tab_width = 4
+
+# Organize Usings
 dotnet_sort_system_directives_first = true
 dotnet_separate_import_directive_groups = false
 
+# New Line Preferences (Allman style braces are standard C#)
 csharp_new_line_before_open_brace = all
 csharp_new_line_before_else = true
 csharp_new_line_before_catch = true
@@ -24,6 +67,7 @@ csharp_new_line_before_members_in_object_initializers = true
 csharp_new_line_before_members_in_anonymous_types = true
 csharp_new_line_between_query_expression_clauses = true
 
+# Indentation Preferences
 csharp_indent_case_contents = true
 csharp_indent_switch_labels = true
 csharp_indent_labels = one_less_than_current
@@ -31,6 +75,7 @@ csharp_indent_block_contents = true
 csharp_indent_braces = false
 csharp_indent_case_contents_when_block = true
 
+# Spacing Preferences
 csharp_space_after_cast = false
 csharp_space_after_colon_in_inheritance_clause = true
 csharp_space_after_comma = true
@@ -54,54 +99,93 @@ csharp_space_between_method_declaration_parameter_list_parentheses = false
 csharp_space_between_parentheses = false
 csharp_space_between_square_brackets = false
 
+# ==============================================================================
+# 🟢 C# Code Style & Language Features
+# ==============================================================================
+
+# 'this.' and 'Me.' qualifiers
 dotnet_style_qualification_for_field = false:silent
 dotnet_style_qualification_for_property = false:silent
 dotnet_style_qualification_for_method = false:silent
 dotnet_style_qualification_for_event = false:silent
+
+# Language keywords vs BCL types (e.g., int vs Int32)
 dotnet_style_predefined_type_for_locals_parameters_members = true:suggestion
 dotnet_style_predefined_type_for_member_access = true:suggestion
+
+# Modifier preferences
 dotnet_style_require_accessibility_modifiers = for_non_interface_members:silent
 csharp_preferred_modifier_order = public,private,protected,internal,static,extern,new,virtual,abstract,sealed,override,readonly,unsafe,volatile,async:suggestion
+
+# 'var' preferences
 csharp_style_var_for_built_in_types = true:silent
 csharp_style_var_when_type_is_apparent = true:suggestion
 csharp_style_var_elsewhere = false:silent
+
+# Expression-bodied members
 csharp_style_expression_bodied_methods = false:silent
 csharp_style_expression_bodied_constructors = false:silent
 csharp_style_expression_bodied_operators = false:silent
 csharp_style_expression_bodied_properties = true:silent
 csharp_style_expression_bodied_indexers = true:silent
 csharp_style_expression_bodied_accessors = true:silent
+
+# Pattern matching
 csharp_style_pattern_matching_over_is_with_cast_check = true:suggestion
 csharp_style_pattern_matching_over_as_with_null_check = true:suggestion
+
+# Null-checking preferences
 csharp_style_throw_expression = true:suggestion
 csharp_style_conditional_delegate_call = true:suggestion
-csharp_prefer_braces = true:silent
-csharp_style_namespace_declarations = file_scoped:suggestion
 
+# Code block preferences
+csharp_prefer_braces = true:silent
+
+# ==============================================================================
+# 🟢 C# Naming Conventions
+# ==============================================================================
+
+# Interface Naming (IPascalCase)
 dotnet_naming_rule.interface_should_be_begins_with_i.severity = warning
 dotnet_naming_rule.interface_should_be_begins_with_i.symbols = interface
 dotnet_naming_rule.interface_should_be_begins_with_i.style = begins_with_i
+
 dotnet_naming_symbols.interface.applicable_kinds = interface
 dotnet_naming_symbols.interface.applicable_accessibilities = public, internal, private, protected, protected_internal, private_protected
+dotnet_naming_symbols.interface.required_modifiers =
+
 dotnet_naming_style.begins_with_i.required_prefix = I
+dotnet_naming_style.begins_with_i.required_suffix =
+dotnet_naming_style.begins_with_i.word_separator =
 dotnet_naming_style.begins_with_i.capitalization = pascal_case
 
-dotnet_naming_rule.private_field_should_be_begins_with_underscore.severity = suggestion
-dotnet_naming_rule.private_field_should_be_begins_with_underscore.symbols = private_field
-dotnet_naming_rule.private_field_should_be_begins_with_underscore.style = begins_with_underscore
-dotnet_naming_symbols.private_field.applicable_kinds = field
-dotnet_naming_symbols.private_field.applicable_accessibilities = private
-dotnet_naming_style.begins_with_underscore.required_prefix = _
-dotnet_naming_style.begins_with_underscore.capitalization = camel_case
+# Class, Struct, Method, Property, Event (PascalCase)
+dotnet_naming_rule.types_should_be_pascal_case.severity = suggestion
+dotnet_naming_rule.types_should_be_pascal_case.symbols = types
+dotnet_naming_rule.types_should_be_pascal_case.style = pascal_case
 
-[*.{xml,csproj,props,targets,config,resx}]
-indent_style = space
-indent_size = 2
+dotnet_naming_symbols.types.applicable_kinds = class, struct, interface, enum, method, property, event, delegate
+dotnet_naming_symbols.types.applicable_accessibilities = public, internal, private, protected, protected_internal, private_protected
+dotnet_naming_symbols.types.required_modifiers =
 
-[*.{json,jsonc,yml,yaml,ts,tsx,js,jsx,html,css,scss}]
-indent_style = space
-indent_size = 2
+dotnet_naming_style.pascal_case.required_prefix =
+dotnet_naming_style.pascal_case.required_suffix =
+dotnet_naming_style.pascal_case.word_separator =
+dotnet_naming_style.pascal_case.capitalization = pascal_case
 
-[*.md]
-trim_trailing_whitespace = false
-max_line_length = unset
+# Private / Internal Fields (_camelCase)
+dotnet_naming_rule.private_or_internal_field_should_be_begins_with__.severity = suggestion
+dotnet_naming_rule.private_or_internal_field_should_be_begins_with__.symbols = private_or_internal_field
+dotnet_naming_rule.private_or_internal_field_should_be_begins_with__.style = begins_with__
+
+dotnet_naming_symbols.private_or_internal_field.applicable_kinds = field
+dotnet_naming_symbols.private_or_internal_field.applicable_accessibilities = internal, private, private_protected
+dotnet_naming_symbols.private_or_internal_field.required_modifiers =
+
+dotnet_naming_style.begins_with__.required_prefix = _
+dotnet_naming_style.begins_with__.required_suffix =
+dotnet_naming_style.begins_with__.word_separator =
+dotnet_naming_style.begins_with__.capitalization = camel_case
+
+[*{Test,Tests,StepDefinitions}.cs]
+dotnet_diagnostic.CA1707.severity = none
