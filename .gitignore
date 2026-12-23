@@ -1,24 +1,53 @@
-# .NET build output
+# .NET build and test outputs
 **/bin/
 **/obj/
 **/TestResults/
+**/artifacts/
+**/publish/
 *.user
 *.suo
+*.csproj.user
+*.sln.docstates
 .vs/
-Assets/
 
-# Frontend dependencies and build output
-**/node_modules/
-**/dist/
+# Generated coverage and mutation-testing output
 **/coverage/
-
-# Mutation testing output
 **/StrykerOutput/
 **/.stryker-tmp/
 Reports/
 
-# Local environment and IDE files
-.DS_Store
+# Frontend dependencies and generated build output
+**/node_modules/
+**/dist/
+
+# Generated packages and diagnostic logs
+*.nupkg
+*.snupkg
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Local environment files; keep safe example templates versioned
 **/.env
 **/.env.*
 !**/.env.example
+
+# Local-only application assets
+Assets/
+
+# IDE and operating-system files
+.idea/
+.DS_Store
+**/.DS_Store
+Thumbs.db
+**/Thumbs.db
+Desktop.ini
+
+# Temporary and editor swap files
+*.tmp
+*.temp
+*.swp
+*.swo
+*~

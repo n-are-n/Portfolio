@@ -1,71 +1,79 @@
 <Project>
+  <!-- Shared framework, language, and build-output defaults. -->
   <PropertyGroup>
-    <UseArtifactsOutput>true</UseArtifactsOutput>
-    <ArtifactsPath>$(MSBuildThisFileDirectory)Assets</ArtifactsPath>
     <TargetFramework>net11.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+
+    <!-- Keep generated build outputs separate from application assets. -->
+    <UseArtifactsOutput>true</UseArtifactsOutput>
+    <ArtifactsPath>$(MSBuildThisFileDirectory)artifacts</ArtifactsPath>
+
+    <!-- Enable SDK analyzers and enforce configured code style during builds. -->
     <EnableNETAnalyzers>true</EnableNETAnalyzers>
     <AnalysisLevel>latest</AnalysisLevel>
     <AnalysisMode>Recommended</AnalysisMode>
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+
+    <!-- Audit direct and transitive NuGet dependencies for known vulnerabilities. -->
     <NuGetAudit>true</NuGetAudit>
     <NuGetAuditMode>all</NuGetAuditMode>
     <NuGetAuditLevel>moderate</NuGetAuditLevel>
-    <LangVersion>latest</LangVersion>
-    <AccelerateBuildsInVisualStudio>true</AccelerateBuildsInVisualStudio>
-    <TreatWarningsAsErrors Condition="'$(Configuration)' == 'Release'">true</TreatWarningsAsErrors>
-    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
-    <WarningLevel>9999</WarningLevel>
-  </PropertyGroup>
 
-<PropertyGroup>
-    <!-- Forces NuGet to check for known vulnerabilities during restore -->
+    <!-- Generate and use package lock files to support repeatable restores. -->
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
-    <NuGetAudit>true</NuGetAudit>
-    <NuGetAuditMode>all</NuGetAuditMode>
-    <NuGetAuditLevel>moderate</NuGetAuditLevel>
   </PropertyGroup>
 
-  <!-- Debugging & Source Link -->
+  <!-- Add repository and source information to published symbols. -->
   <PropertyGroup>
-    <!-- Embeds untracked files and SourceLink metadata for accurate CI crash dumps -->
     <PublishRepositoryUrl>true</PublishRepositoryUrl>
     <EmbedUntrackedSources>true</EmbedUntrackedSources>
     <IncludeSymbols>true</IncludeSymbols>
     <SymbolPackageFormat>snupkg</SymbolPackageFormat>
   </PropertyGroup>
 
+  <!-- Apply stricter compiler behavior to release builds. -->
   <PropertyGroup Condition="'$(Configuration)' == 'Release'">
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>
 
+  <!-- Make CI outputs reproducible and apply locked restores when lock files are committed. -->
   <PropertyGroup Condition="'$(GITHUB_ACTIONS)' == 'true' Or '$(TF_BUILD)' == 'true'">
     <ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>
     <Deterministic>true</Deterministic>
+    <RestoreLockedMode>true</RestoreLockedMode>
   </PropertyGroup>
 
+  <!-- Shared settings for both API test projects. -->
   <PropertyGroup Condition="'$(MSBuildProjectName)' == 'Portfolio.Api.UnitTests' Or '$(MSBuildProjectName)' == 'Portfolio.Api.IntegrationTests'">
     <IsPackable>false</IsPackable>
     <RunSettingsFilePath>$(MSBuildThisFileDirectory).runsettings</RunSettingsFilePath>
+
+    <!-- Configure Coverlet to produce deterministic Cobertura reports. -->
     <CollectCoverage>true</CollectCoverage>
     <CoverletOutputFormat>cobertura</CoverletOutputFormat>
     <DeterministicReport>true</DeterministicReport>
     <UseSourceLink>true</UseSourceLink>
+
+    <!-- Exclude non-application code from coverage calculations. -->
     <Exclude>[api]api.DTOs.*,[api]api.Models.*,[api]api.Datas.*,[api]api.Mappers.*,[api]api.Middlewares.*</Exclude>
     <ExcludeByFile>**/Program.cs,**/*.generated.cs,**/*.g.cs,**/*Designer.cs</ExcludeByFile>
     <ExcludeByAttribute>Obsolete,GeneratedCodeAttribute,CompilerGeneratedAttribute,ExcludeFromCodeCoverageAttribute</ExcludeByAttribute>
+
+    <!-- Keep test infrastructure out of coverage and build test projects as libraries. -->
     <IncludeTestAssembly>false</IncludeTestAssembly>
     <SkipAutoProps>true</SkipAutoProps>
-    <Threshold>0</Threshold>
-    <ThresholdType>line,branch,method</ThresholdType>
-    <ThresholdStat>total</ThresholdStat>
     <OutputType>library</OutputType>
-    <NuGetAudit>false</NuGetAudit>
     <GenerateProgramFile>true</GenerateProgramFile>
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
+
+    <!-- No coverage threshold is enforced here; configure one once a baseline is agreed. -->
+    <ThresholdType>line,branch,method</ThresholdType>
+    <ThresholdStat>total</ThresholdStat>
   </PropertyGroup>
 
+  <!-- Keep unit-test reports separate from integration-test reports. -->
   <PropertyGroup Condition="'$(MSBuildProjectName)' == 'Portfolio.Api.UnitTests'">
     <VSTestResultsDirectory>$(MSBuildThisFileDirectory)Reports/Unit</VSTestResultsDirectory>
     <CoverletOutput>$(MSBuildThisFileDirectory)Reports/Unit/</CoverletOutput>

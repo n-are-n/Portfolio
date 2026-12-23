@@ -14,23 +14,10 @@ charset = utf-8
 end_of_line = lf
 indent_style = space
 indent_size = 2
+tab_width = 2
 insert_final_newline = true
 trim_trailing_whitespace = true
 max_line_length = 120
-
-# ==============================================================================
-# 📦 Web Stack: TypeScript, HAML, Stylus, JSON, HTML
-# ==============================================================================
-[*.{ts,js,json,haml,styl,html,css,scss}]
-indent_style = space
-indent_size = 2
-
-# ==============================================================================
-# ⚙️ PowerShell Scripts
-# ==============================================================================
-[*.ps1]
-indent_style = space
-indent_size = 4
 
 # ==============================================================================
 # 📝 Markdown Files
@@ -40,11 +27,20 @@ trim_trailing_whitespace = false
 max_line_length = unset
 
 # ==============================================================================
-# 📄 XML, MSBuild, and Config Files
+# 📦 Web Stack: TypeScript, HAML, Stylus, JSON, HTML
 # ==============================================================================
-[*.{xml,csproj,vbproj,fsproj,targets,props,config,resx}]
+[*.{ts,js,json,jsonc,html,css,scss,haml,styl}]
 indent_style = space
 indent_size = 2
+tab_width = 2
+
+# ==============================================================================
+# ⚙️ PowerShell Scripts
+# ==============================================================================
+[*.ps1]
+indent_style = space
+indent_size = 4
+tab_width = 4
 
 # ==============================================================================
 # 🟢 C# Core Settings & Formatting
@@ -54,11 +50,11 @@ indent_style = space
 indent_size = 4
 tab_width = 4
 
-# Organize Usings
+# Sort System namespaces before other using directives.
 dotnet_sort_system_directives_first = true
 dotnet_separate_import_directive_groups = false
 
-# New Line Preferences (Allman style braces are standard C#)
+# Place braces and related clauses on separate lines (Allman style).
 csharp_new_line_before_open_brace = all
 csharp_new_line_before_else = true
 csharp_new_line_before_catch = true
@@ -67,7 +63,7 @@ csharp_new_line_before_members_in_object_initializers = true
 csharp_new_line_before_members_in_anonymous_types = true
 csharp_new_line_between_query_expression_clauses = true
 
-# Indentation Preferences
+# Indentation preferences for blocks, labels, and switch statements.
 csharp_indent_case_contents = true
 csharp_indent_switch_labels = true
 csharp_indent_labels = one_less_than_current
@@ -75,7 +71,7 @@ csharp_indent_block_contents = true
 csharp_indent_braces = false
 csharp_indent_case_contents_when_block = true
 
-# Spacing Preferences
+# Spacing preferences.
 csharp_space_after_cast = false
 csharp_space_after_colon_in_inheritance_clause = true
 csharp_space_after_comma = true
@@ -99,30 +95,24 @@ csharp_space_between_method_declaration_parameter_list_parentheses = false
 csharp_space_between_parentheses = false
 csharp_space_between_square_brackets = false
 
-# ==============================================================================
-# 🟢 C# Code Style & Language Features
-# ==============================================================================
-
-# 'this.' and 'Me.' qualifiers
+# Prefer unqualified member access and built-in type keywords.
 dotnet_style_qualification_for_field = false:silent
 dotnet_style_qualification_for_property = false:silent
 dotnet_style_qualification_for_method = false:silent
 dotnet_style_qualification_for_event = false:silent
-
-# Language keywords vs BCL types (e.g., int vs Int32)
 dotnet_style_predefined_type_for_locals_parameters_members = true:suggestion
 dotnet_style_predefined_type_for_member_access = true:suggestion
 
-# Modifier preferences
+# Prefer explicit accessibility where appropriate and a consistent modifier order.
 dotnet_style_require_accessibility_modifiers = for_non_interface_members:silent
 csharp_preferred_modifier_order = public,private,protected,internal,static,extern,new,virtual,abstract,sealed,override,readonly,unsafe,volatile,async:suggestion
 
-# 'var' preferences
+# Use var when the type is apparent; otherwise prefer an explicit type.
 csharp_style_var_for_built_in_types = true:silent
 csharp_style_var_when_type_is_apparent = true:suggestion
 csharp_style_var_elsewhere = false:silent
 
-# Expression-bodied members
+# Expression-bodied member preferences.
 csharp_style_expression_bodied_methods = false:silent
 csharp_style_expression_bodied_constructors = false:silent
 csharp_style_expression_bodied_operators = false:silent
@@ -130,15 +120,13 @@ csharp_style_expression_bodied_properties = true:silent
 csharp_style_expression_bodied_indexers = true:silent
 csharp_style_expression_bodied_accessors = true:silent
 
-# Pattern matching
+# Prefer pattern matching and concise null-checking where applicable.
 csharp_style_pattern_matching_over_is_with_cast_check = true:suggestion
 csharp_style_pattern_matching_over_as_with_null_check = true:suggestion
-
-# Null-checking preferences
 csharp_style_throw_expression = true:suggestion
 csharp_style_conditional_delegate_call = true:suggestion
 
-# Code block preferences
+# Require braces for control-flow blocks.
 csharp_prefer_braces = true:silent
 
 # ==============================================================================
@@ -187,5 +175,6 @@ dotnet_naming_style.begins_with__.required_suffix =
 dotnet_naming_style.begins_with__.word_separator =
 dotnet_naming_style.begins_with__.capitalization = camel_case
 
+# Allow underscores in test names, where they often improve readability.
 [*{Test,Tests,StepDefinitions}.cs]
 dotnet_diagnostic.CA1707.severity = none

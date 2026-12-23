@@ -1,6 +1,13 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Identify this project as a test project and prevent accidental package creation. -->
+  <PropertyGroup>
+    <IsTestProject>true</IsTestProject>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
 
+  <!-- Package versions are managed centrally in Directory.Packages.props. -->
   <ItemGroup>
+    <!-- Keep Coverlet's build assets private to this test project. -->
     <PackageReference Include="coverlet.msbuild">
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       <PrivateAssets>all</PrivateAssets>
@@ -11,8 +18,13 @@
     <PackageReference Include="NUnit3TestAdapter" />
   </ItemGroup>
 
+  <!-- Reference the application code covered by these unit tests. -->
+  <ItemGroup>
+    <ProjectReference Include="..\..\apps\api\api.csproj" />
+  </ItemGroup>
+
+  <!-- Make NUnit attributes and assertions available without per-file imports. -->
   <ItemGroup>
     <Using Include="NUnit.Framework" />
   </ItemGroup>
-
 </Project>

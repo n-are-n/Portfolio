@@ -1,11 +1,30 @@
+# Version-control metadata
+.git/
+
+# .NET build outputs and local SDK files
 **/bin/
 **/obj/
-Assets/
 .dotnet/
-.git/
+
+# IDE and operating-system files
+**/.vs/
+**/.idea/
+**/.DS_Store
+**/Thumbs.db
+**/*.user
+**/*.suo
+
+# Frontend dependencies and generated output
+**/node_modules/
+**/dist/
+
+# Application assets excluded from the build context
+Assets/
+
+# Generated reports and mutation-testing output
 Reports/
 StrykerOutput/
 **/StrykerOutput/
-**/node_modules/
-**/dist/
+
+# Environment files may contain local settings or secrets
 **/.env*

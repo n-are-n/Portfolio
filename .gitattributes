@@ -12,7 +12,8 @@
 *.haml text eol=lf diff=html
 *.styl text eol=lf diff=css
 *.ts   text eol=lf diff=javascript
-*.json text eol=lf
+*.js   text eol=lf diff=javascript
+*.cs   text eol=lf diff=csharp
 
 # ==============================================================================
 # ⚙️ Scripts
@@ -26,6 +27,7 @@
 # 📝 Documentation & Configs
 # ==============================================================================
 *.md   text eol=lf
+.gitattributes text eol=lf
 .editorconfig text eol=lf
 .gitignore text eol=lf
 
@@ -44,6 +46,25 @@
 *.woff2 binary
 *.ttf   binary
 *.eot   binary
+
+# ==============================================================================
+# 🔧 Project Files & Configs
+# ==============================================================================
+# Ensure consistent line endings for project-specific files and configs.
+*.json     text eol=lf
+*.jsonc    text eol=lf
+*.xml      text eol=lf
+*.config   text eol=lf
+*.csproj   text eol=lf
+*.props    text eol=lf
+*.targets  text eol=lf
+*.slnx     text eol=lf
+*.yml      text eol=lf
+*.yaml     text eol=lf
+*.toml     text eol=lf
+Dockerfile text eol=lf
+.dockerignore text eol=lf
+nuget.config text eol=lf
 
 # ==============================================================================
 # 📊 GitHub Repository Stats (Linguist)

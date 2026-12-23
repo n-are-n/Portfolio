@@ -1,9 +1,12 @@
 <Solution>
+  <!-- Application projects. -->
   <Folder Name="/apps/">
     <Project Path="apps/api/api.csproj" />
   </Folder>
+
+  <!-- Test projects, ordered from unit tests to integration tests. -->
   <Folder Name="/tests/">
-    <Project Path="tests/Portfolio.Api.IntegrationTests/Portfolio.Api.IntegrationTests.csproj" />
     <Project Path="tests/Portfolio.Api.UnitTests/Portfolio.Api.UnitTests.csproj" />
+    <Project Path="tests/Portfolio.Api.IntegrationTests/Portfolio.Api.IntegrationTests.csproj" />
   </Folder>
 </Solution>

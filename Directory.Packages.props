@@ -1,10 +1,17 @@
 <Project>
+  <!-- Centralize package versions and disallow project-level version overrides. -->
   <PropertyGroup>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
     <CentralPackageVersionOverrideEnabled>false</CentralPackageVersionOverrideEnabled>
-    <EnablePackageVersionOverride>false</EnablePackageVersionOverride>
+
+    <!-- Keep package versions fixed rather than allowing floating version ranges. -->
+    <CentralPackageFloatingVersionEnabled>false</CentralPackageFloatingVersionEnabled>
+
+    <!-- Apply centrally specified versions to matching transitive dependencies too. -->
     <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
   </PropertyGroup>
+
+  <!-- Keep package entries alphabetized to make version updates easier to review. -->
   <ItemGroup>
     <PackageVersion Include="coverlet.msbuild" Version="10.1.1" />
     <PackageVersion Include="Microsoft.AspNetCore.Mvc.Testing" Version="11.0.1" />

@@ -1,6 +1,13 @@
+# Local API address; update this if the launch profile uses a different port.
 @apiHostAddress = http://localhost:5017
 
 ###
 # @name HealthCheck
+# Check that the API health endpoint responds successfully.
 GET {{apiHostAddress}}/health
 Accept: application/json
+
+# Assert the endpoint reports a successful health check.
+> {% client.test("Health endpoint returns HTTP 200", function () {
+    client.assert(response.status === 200, "Expected HTTP 200");
+}); %}

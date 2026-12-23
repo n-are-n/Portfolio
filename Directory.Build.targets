@@ -1,20 +1,33 @@
 <Project>
+  <!-- Validate the target framework early in the normal build pipeline. -->
+  <Target Name="EnforceTargetFramework"
+          BeforeTargets="PrepareForBuild">
+    <Error
+      Condition="'$(TargetFramework)' != 'net11.0'"
+      Text="Unsupported target framework for $(MSBuildProjectName): $(TargetFramework). This repository requires net11.0." />
+  </Target>
+
+  <!-- Block packing test projects; test assemblies are not distributable packages. -->
   <Target Name="PreventPackingTestProjects"
-          BeforeTargets="GenerateNuspec"
+          BeforeTargets="Pack"
           Condition="'$(MSBuildProjectName)' == 'Portfolio.Api.UnitTests' Or '$(MSBuildProjectName)' == 'Portfolio.Api.IntegrationTests'">
-    <Error Condition="'$(IsPackable)' != 'false'"
-           Text="Test projects must not be packed as NuGet packages." />
+    <Error
+      Text="Test project $(MSBuildProjectName) must not be packed as a NuGet package." />
   </Target>
 
+  <!-- Block publishing test projects, regardless of the selected configuration. -->
   <Target Name="PreventPublishingTestProjects"
-          BeforeTargets="PrepareForPublish"
+          BeforeTargets="Publish"
           Condition="'$(MSBuildProjectName)' == 'Portfolio.Api.UnitTests' Or '$(MSBuildProjectName)' == 'Portfolio.Api.IntegrationTests'">
-    <Error Text="Test projects must not be published." />
+    <Error
+      Text="Test project $(MSBuildProjectName) must not be published." />
   </Target>
 
+  <!-- Require Release configuration when publishing application projects. -->
   <Target Name="PreventDebugPublish"
-          BeforeTargets="PrepareForPublish"
+          BeforeTargets="Publish"
           Condition="'$(Configuration)' != 'Release' And '$(MSBuildProjectName)' != 'Portfolio.Api.UnitTests' And '$(MSBuildProjectName)' != 'Portfolio.Api.IntegrationTests'">
-    <Error Text="Publishing requires a Release configuration; current configuration is $(Configuration)." />
+    <Error
+      Text="Publishing requires a Release configuration; current configuration is $(Configuration)." />
   </Target>
 </Project>

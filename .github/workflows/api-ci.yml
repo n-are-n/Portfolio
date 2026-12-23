@@ -5,46 +5,84 @@ on:
   pull_request:
   workflow_dispatch:
 
+# Grant the workflow only read access to repository contents.
 permissions:
   contents: read
 
+# Cancel older runs for the same branch or pull request.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# Use consistent .NET CLI behavior in all steps.
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+  DOTNET_NOLOGO: "true"
+
 jobs:
   test-and-build:
+    name: Test, analyze, and build API
     runs-on: ubuntu-latest
+    timeout-minutes: 60
+
     steps:
+      # Preserve SHA-256 object-format support for this repository.
       - name: Configure Git for SHA-256 object IDs
         run: git config --global init.defaultObjectFormat sha256
 
+      # This workflow does not push commits, so the checkout token need not persist.
       - name: Check out repository
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
+      # Use the SDK version selected by global.json.
       - name: Set up .NET
         uses: actions/setup-dotnet@v4
         with:
           global-json-file: global.json
 
+      # Restore once; subsequent test and publish commands use --no-restore.
       - name: Restore dependencies
         id: restore
         run: dotnet restore Portfolio.slnx
 
+      # Run unit tests with the repository's shared test settings.
       - name: Run unit tests
-        run: dotnet test tests/Portfolio.Api.UnitTests/Portfolio.Api.UnitTests.csproj --configuration Release --no-restore
+        run: >
+          dotnet test tests/Portfolio.Api.UnitTests/Portfolio.Api.UnitTests.csproj
+          --configuration Release
+          --no-restore
+          --settings .runsettings
 
+      # Run integration tests even if unit tests fail, provided restore succeeded.
       - name: Run integration tests
         if: ${{ !cancelled() && steps.restore.outcome == 'success' }}
-        run: dotnet test tests/Portfolio.Api.IntegrationTests/Portfolio.Api.IntegrationTests.csproj --configuration Release --no-restore
+        run: >
+          dotnet test tests/Portfolio.Api.IntegrationTests/Portfolio.Api.IntegrationTests.csproj
+          --configuration Release
+          --no-restore
+          --settings .runsettings
 
+      # Restore the pinned local tool manifest before invoking Stryker.
       - name: Restore .NET tools
-        run: dotnet tool restore
+        run: dotnet tool restore --tool-manifest .config/dotnet-tools.json
 
+      # Mutation testing runs only when earlier required steps have succeeded.
       - name: Run mutation tests
         working-directory: apps/api
-        run: dotnet stryker --config-file ../../stryker-config.json --version "$GITHUB_SHA" --output ../../StrykerOutput
+        run: >
+          dotnet stryker
+          --config-file ../../stryker-config.json
+          --version "$GITHUB_SHA"
+          --output ../../StrykerOutput
 
+      # Always summarize whatever reports were produced, including on test failures.
       - name: Add test reports to job summary
         if: always()
         run: |
           python3 - <<'PY'
+          import html
           import os
           from pathlib import Path
           import xml.etree.ElementTree as ET
@@ -55,6 +93,7 @@ jobs:
               if not trx_files:
                   return None, None, []
 
+              # Use the newest TRX file if the test runner produced more than one.
               trx_file = max(trx_files, key=lambda path: path.stat().st_mtime)
               root = ET.parse(trx_file).getroot()
               counters = next(
@@ -88,6 +127,11 @@ jobs:
               ]
               return results, coverage, test_cases
 
+          def table_cell(value):
+              # Keep test names on one row and prevent Markdown table corruption.
+              value = html.escape(str(value), quote=False)
+              return value.replace("|", "&#124;").replace("\r", " ").replace("\n", " ")
+
           summary = Path(os.environ["GITHUB_STEP_SUMMARY"])
           with summary.open("a", encoding="utf-8") as output:
               output.write("## API test results\n\n")
@@ -112,26 +156,34 @@ jobs:
                   output.write("| Test case | Outcome |\n| --- | --- |\n")
                   if test_cases:
                       for test_case in test_cases:
-                          name = test_case.get("testName", "Unnamed test").replace("|", "\\|")
-                          outcome = test_case.get("outcome", "Unknown")
+                          name = table_cell(test_case.get("testName", "Unnamed test"))
+                          outcome = table_cell(test_case.get("outcome", "Unknown"))
                           output.write(f"| {name} | {outcome} |\n")
                   else:
                       output.write("| No test cases were reported | - |\n")
                   output.write("\n")
 
+              # Include Stryker's Markdown report when mutation testing generated it.
               mutation_report = Path("StrykerOutput/reports/mutation-report.md")
-              output.write("\n## Mutation test report\n\n")
+              output.write("## Mutation test report\n\n")
               if mutation_report.exists():
                   output.write(mutation_report.read_text(encoding="utf-8-sig"))
               else:
                   output.write("No mutation report was generated.\n")
 
+      # Publish only after tests and mutation testing succeed.
       - name: Publish API
-        run: dotnet publish apps/api/api.csproj --configuration Release --no-restore --output "$RUNNER_TEMP/api-publish"
+        run: >
+          dotnet publish apps/api/api.csproj
+          --configuration Release
+          --no-restore
+          --output "$RUNNER_TEMP/api-publish"
 
+      # Build the container from the repository root using the API Dockerfile.
       - name: Build API Docker image
         run: docker build --file apps/api/Dockerfile --tag portfolio-api:ci .
 
+      # Retain available reports even when an earlier workflow step fails.
       - name: Upload test and coverage reports
         if: always()
         uses: actions/upload-artifact@v4
@@ -143,3 +195,4 @@ jobs:
             StrykerOutput/reports/mutation-report.html
             StrykerOutput/reports/mutation-report.json
           if-no-files-found: warn
+          retention-days: 14

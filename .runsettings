@@ -1,13 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
 <RunSettings>
+  <!-- Configure test execution and result output. -->
   <RunConfiguration>
+    <!-- Let VSTest choose the available processor count for parallel execution. -->
     <MaxCpuCount>0</MaxCpuCount>
+
+    <!-- Stop a hung test session after five minutes. -->
     <TestSessionTimeout>300000</TestSessionTimeout>
+
+    <!-- Treat an empty test run as a failure, especially useful in CI. -->
+    <TreatNoTestsAsError>true</TreatNoTestsAsError>
+
+    <!-- Store test result files in the repository's Reports directory. -->
     <ResultsDirectory>./Reports</ResultsDirectory>
   </RunConfiguration>
 
+  <!-- Configure test result logging. -->
   <LoggerRunSettings>
     <Loggers>
+      <!-- Write test results in Visual Studio's TRX format. -->
       <Logger friendlyName="trx" enabled="True" />
     </Loggers>
   </LoggerRunSettings>
