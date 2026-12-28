@@ -18,8 +18,8 @@ API, and builds the Docker image on pushes and pull requests. Test counts,
 coverage, and the Stryker report are included in the Actions job summary.
 
 Running either test project with `dotnet test` collects code coverage.
-The unit and integration test reports are written under `testresults/Unit/` and
-`testresults/Integration/`, respectively. Each project writes coverage reports
+The unit and integration test reports are written under `testresults/unit/` and
+`testresults/integration/`, respectively. Each project writes coverage reports
 in JSON, LCOV, OpenCover, and Cobertura formats; TeamCity service messages are
 written to test output. The TRX test result is also kept in the corresponding
 directory. Coverage files are overwritten on each run.
