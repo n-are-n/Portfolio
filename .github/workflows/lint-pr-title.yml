@@ -1,0 +1,44 @@
+name: 🏷️ Lint PR Title
+
+# ⚙️ Workflow Triggers
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+# 🔐 Security Permissions (Least Privilege)
+permissions:
+  pull-requests: read
+  statuses: write
+
+jobs:
+  lint-title:
+    name: 🔍 Validate PR Title
+    runs-on: ubuntu-latest
+
+    steps:
+
+      # ==========================================
+      # 1. SEMANTIC PR TITLE VALIDATION
+      # ==========================================
+      - name: 📝 Check PR Title
+        uses: amannn/action-semantic-pull-request@48f256284bd46cdaab1048c3721360e808335d50 # v6.1.1
+
+        env:
+          # 🔑 GitHub authentication token
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+        with:
+          # 📝 Allowed Conventional Commit types
+          types: |
+            feat
+            fix
+            chore
+            docs
+            refactor
+            test
+            ci
+            perf
+
+          # 🎯 Scope & WIP Rules
+          requireScope: false
+          wip: true

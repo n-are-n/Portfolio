@@ -1,0 +1,20 @@
+#!/bin/sh
+
+if ! repo_root=$(git rev-parse --show-toplevel 2>/dev/null); then
+    printf 'Warning: unable to locate the repository for the post-commit check.\n' >&2
+    exit 0
+fi
+
+if ! cd "$repo_root"; then
+    printf 'Warning: unable to enter the repository for the post-commit check.\n' >&2
+    exit 0
+fi
+
+printf '\n==> Checking the new commit for whitespace errors...\n'
+if git show --format= --check HEAD; then
+    printf 'Post-commit whitespace check passed.\n'
+else
+    printf 'Warning: whitespace check failed. The commit already exists; fix it in a follow-up commit.\n' >&2
+fi
+
+exit 0
