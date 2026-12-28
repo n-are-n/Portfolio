@@ -52,19 +52,19 @@
 ## 📸 Test Evidence / Screenshots 🖼️
 <!-- 📎 Attach screenshots, GIFs, videos, logs, or terminal outputs below. For UI bugs, please provide "Before" and "After" screenshots! -->
 
-### 🔴 Before — Bug Reproduction
+### 🔴 Before — Bug Reproduction 🐛
 <!-- 🐛 Show evidence of the issue before the fix. -->
 * 🖼️ **Screenshot / GIF:**
 * 📜 **Logs / Error Output:**
 * 🎥 **Video / Recording:**
 
-### 🟢 After — Bug Fixed
+### 🟢 After — Bug Fixed ✅
 <!-- ✅ Show evidence that the issue has been successfully resolved. -->
 * 🖼️ **Screenshot / GIF:**
 * 📜 **Logs / Test Output:**
 * 🎥 **Video / Recording:**
 
-### 🧪 Test Results
+### 🧪 Test Results 📊
 <!-- 📊 Add relevant test reports, coverage results, or CI/CD output. -->
 * ✅ **UT Results:**
 * 🔄 **IT Results:**

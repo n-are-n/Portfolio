@@ -1,5 +1,5 @@
-# Portfolio
-A Personal Portfolio Website
+# 💼 Portfolio 🌐
+🌐 A Personal Portfolio Website
 
 The API's Scalar UI is available at `/scalar/v1` in the Development environment.
 The OpenAPI document is available at `/openapi/v1.json`.

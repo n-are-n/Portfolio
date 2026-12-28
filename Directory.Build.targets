@@ -1,5 +1,5 @@
 <Project>
-  <!-- Validate the target framework early in the normal build pipeline. -->
+  <!-- 🎯 Validate the target framework early in the normal build pipeline. -->
   <Target Name="EnforceTargetFramework"
           BeforeTargets="PrepareForBuild">
     <Error
@@ -7,7 +7,7 @@
       Text="Unsupported target framework for $(MSBuildProjectName): $(TargetFramework). This repository requires net11.0." />
   </Target>
 
-  <!-- Block packing test projects; test assemblies are not distributable packages. -->
+  <!-- 🚫 Block packing test projects; test assemblies are not distributable packages. -->
   <Target Name="PreventPackingTestProjects"
           BeforeTargets="Pack"
           Condition="'$(MSBuildProjectName)' == 'Portfolio.Api.UnitTests' Or '$(MSBuildProjectName)' == 'Portfolio.Api.IntegrationTests'">
@@ -15,7 +15,7 @@
       Text="Test project $(MSBuildProjectName) must not be packed as a NuGet package." />
   </Target>
 
-  <!-- Block publishing test projects, regardless of the selected configuration. -->
+  <!-- 🚫 Block publishing test projects, regardless of the selected configuration. -->
   <Target Name="PreventPublishingTestProjects"
           BeforeTargets="Publish"
           Condition="'$(MSBuildProjectName)' == 'Portfolio.Api.UnitTests' Or '$(MSBuildProjectName)' == 'Portfolio.Api.IntegrationTests'">
@@ -23,7 +23,7 @@
       Text="Test project $(MSBuildProjectName) must not be published." />
   </Target>
 
-  <!-- Require Release configuration when publishing application projects. -->
+  <!-- 🚦 Require Release configuration when publishing application projects. -->
   <Target Name="PreventDebugPublish"
           BeforeTargets="Publish"
           Condition="'$(Configuration)' != 'Release' And '$(MSBuildProjectName)' != 'Portfolio.Api.UnitTests' And '$(MSBuildProjectName)' != 'Portfolio.Api.IntegrationTests'">

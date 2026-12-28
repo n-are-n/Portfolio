@@ -17,10 +17,10 @@ jobs:
     steps:
 
       # ==========================================
-      # 1. CALCULATE & APPLY PR SIZE LABELS
+      # 1. 📏 CALCULATE & APPLY PR SIZE LABELS
       # ==========================================
       - name: 📏 Calculate & Apply Size Label
-        uses: pascalgn/size-label-action@56b489b027932ec0cf60438a1a5f1a19c8fc71ff # v0.5.7
+        uses: pascalgn/size-label-action@56b489b027932ec0cf60438a1a5f1a19c8fc71ff # 📌 v0.5.7
 
         env:
           # 🔑 GitHub authentication token

@@ -1,63 +1,63 @@
-name: API CI
+name: 🚀 API CI
 
 on:
   push:
   pull_request:
   workflow_dispatch:
 
-# Grant only the permissions needed to checkout code and publish test checks.
+# 🔐 Grant only the permissions needed to checkout code and publish test checks.
 permissions:
   contents: read
   checks: write
 
-# Cancel older runs for the same branch or pull request.
+# 🧹 Cancel older runs for the same branch or pull request.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
-# Use consistent .NET CLI behavior in all steps.
+# ⚙️ Use consistent .NET CLI behavior in all steps.
 env:
   DOTNET_CLI_TELEMETRY_OPTOUT: "1"
   DOTNET_NOLOGO: "true"
 
 jobs:
   test-and-build:
-    name: Test, analyze, and build API
+    name: 🧪 Test, analyze, and build API
     runs-on: ubuntu-latest
     timeout-minutes: 60
 
     steps:
-      # Preserve SHA-256 object-format support for this repository.
-      - name: Configure Git for SHA-256 object IDs
+      # 🔐 Preserve SHA-256 object-format support for this repository.
+      - name: 🔐 Configure Git for SHA-256 object IDs
         run: git config --global init.defaultObjectFormat sha256
 
-      # This workflow does not push commits, so the checkout token need not persist.
-      - name: Check out repository
+      # 🔒 This workflow does not push commits, so the checkout token need not persist.
+      - name: 📥 Check out repository
         uses: actions/checkout@v7
         with:
           persist-credentials: false
 
-      # Use the SDK version selected by global.json.
-      - name: Set up .NET
+      # ⚙️ Use the SDK version selected by global.json.
+      - name: ⚙️ Set up .NET
         uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
 
-      # Restore once; subsequent test and publish commands use --no-restore.
-      - name: Restore dependencies
+      # 📦 Restore once; subsequent test and publish commands use --no-restore.
+      - name: 📦 Restore dependencies
         id: restore
         run: dotnet restore Portfolio.slnx
 
-      # Run unit tests with the repository's shared test settings.
-      - name: Run unit tests
+      # 🧪 Run unit tests with the repository's shared test settings.
+      - name: 🧪 Run unit tests
         run: >
           dotnet test tests/Portfolio.Api.UnitTests/Portfolio.Api.UnitTests.csproj
           --configuration Release
           --no-restore
           --settings .runsettings
 
-      # Run integration tests even if unit tests fail, provided restore succeeded.
-      - name: Run integration tests
+      # 🔗 Run integration tests even if unit tests fail, provided restore succeeded.
+      - name: 🔗 Run integration tests
         if: ${{ !cancelled() && steps.restore.outcome == 'success' }}
         run: >
           dotnet test tests/Portfolio.Api.IntegrationTests/Portfolio.Api.IntegrationTests.csproj
@@ -65,12 +65,12 @@ jobs:
           --no-restore
           --settings .runsettings
 
-      # Restore the pinned local tool manifest before invoking Stryker.
-      - name: Restore .NET tools
+      # 🧰 Restore the pinned local tool manifest before invoking Stryker.
+      - name: 🧰 Restore .NET tools
         run: dotnet tool restore --tool-manifest .config/dotnet-tools.json
 
-      # Mutation testing runs only when earlier required steps have succeeded.
-      - name: Run mutation tests
+      # 🧬 Mutation testing runs only when earlier required steps have succeeded.
+      - name: 🧬 Run mutation tests
         working-directory: apps/api
         run: |
           mkdir -p ../../StrykerOutput
@@ -81,19 +81,19 @@ jobs:
             --output ../../StrykerOutput \
             2>&1 | tee ../../StrykerOutput/stryker-console.log
 
-      # Publish unit test results before adding the unit coverage summary.
+      # 📊 Publish unit test results before adding the unit coverage summary.
       - name: 📊 Publish Unit Test Results
-        uses: EnricoMi/publish-unit-test-result-action@da5b7be67623cd59bbbd1a0ce4f022050a55605f # v2.26.0
+        uses: EnricoMi/publish-unit-test-result-action@da5b7be67623cd59bbbd1a0ce4f022050a55605f # 📌 v2.26.0
         if: ${{ always() && hashFiles('testresults/unit/**/*.trx') != '' }}
         with:
           files: "testresults/unit/**/*.trx"
           check_name: "🧪 Unit Test Results"
           comment_mode: off
 
-      # Generate a detailed Markdown coverage report for unit tests.
+      # 📈 Generate a detailed Markdown coverage report for unit tests.
       - name: 📈 Process Unit Test Coverage
         id: unit-coverage
-        uses: irongut/CodeCoverageSummary@51cc3a756ddcd398d447c044c02cb6aa83fdae95 # v1.3.0
+        uses: irongut/CodeCoverageSummary@51cc3a756ddcd398d447c044c02cb6aa83fdae95 # 📌 v1.3.0
         if: ${{ always() && hashFiles('testresults/unit/coverage.cobertura.xml') != '' }}
         with:
           filename: "testresults/unit/coverage.cobertura.xml"
@@ -108,25 +108,25 @@ jobs:
         if: ${{ always() && steps.unit-coverage.outcome != 'skipped' }}
         run: |
           if [ -f code-coverage-results.md ]; then
-            echo "### 📈 Coverage" >> "$GITHUB_STEP_SUMMARY"
+            echo "### 🧪 Unit Test Coverage" >> "$GITHUB_STEP_SUMMARY"
             echo "" >> "$GITHUB_STEP_SUMMARY"
             cat code-coverage-results.md >> "$GITHUB_STEP_SUMMARY"
             echo "" >> "$GITHUB_STEP_SUMMARY"
           fi
 
-      # Publish integration test results before adding the integration coverage summary.
+      # 📊 Publish integration test results before adding the integration coverage summary.
       - name: 📊 Publish Integration Test Results
-        uses: EnricoMi/publish-unit-test-result-action@da5b7be67623cd59bbbd1a0ce4f022050a55605f # v2.26.0
+        uses: EnricoMi/publish-unit-test-result-action@da5b7be67623cd59bbbd1a0ce4f022050a55605f # 📌 v2.26.0
         if: ${{ always() && hashFiles('testresults/integration/**/*.trx') != '' }}
         with:
           files: "testresults/integration/**/*.trx"
           check_name: "🔗 Integration Test Results"
           comment_mode: off
 
-      # Report integration coverage without enforcing a new threshold for it.
+      # 📈 Report integration coverage without enforcing a new threshold for it.
       - name: 📈 Process Integration Test Coverage
         id: integration-coverage
-        uses: irongut/CodeCoverageSummary@51cc3a756ddcd398d447c044c02cb6aa83fdae95 # v1.3.0
+        uses: irongut/CodeCoverageSummary@51cc3a756ddcd398d447c044c02cb6aa83fdae95 # 📌 v1.3.0
         if: ${{ always() && hashFiles('testresults/integration/coverage.cobertura.xml') != '' }}
         with:
           filename: "testresults/integration/coverage.cobertura.xml"
@@ -141,17 +141,17 @@ jobs:
         if: ${{ always() && steps.integration-coverage.outcome != 'skipped' }}
         run: |
           if [ -f code-coverage-results.md ]; then
-            echo "### 📈 Coverage" >> "$GITHUB_STEP_SUMMARY"
+            echo "### 🔗 Integration Test Coverage" >> "$GITHUB_STEP_SUMMARY"
             echo "" >> "$GITHUB_STEP_SUMMARY"
             cat code-coverage-results.md >> "$GITHUB_STEP_SUMMARY"
             echo "" >> "$GITHUB_STEP_SUMMARY"
           fi
 
-      # Always include the mutation report after the test suites.
-      - name: Add Mutation Test Report to Job Summary
+      # 🧬 Always include the mutation report after the test suites.
+      - name: 🧬 Add Mutation Test Report to Job Summary
         if: always()
         run: |
-          echo "## Mutation Test Report" >> "$GITHUB_STEP_SUMMARY"
+          echo "## 🧬 Mutation Test Report" >> "$GITHUB_STEP_SUMMARY"
           echo "" >> "$GITHUB_STEP_SUMMARY"
           if [ -f StrykerOutput/reports/mutation-report.md ]; then
             cat StrykerOutput/reports/mutation-report.md >> "$GITHUB_STEP_SUMMARY"
@@ -159,20 +159,20 @@ jobs:
             echo "No mutation report was generated." >> "$GITHUB_STEP_SUMMARY"
           fi
 
-      # Publish only after tests and mutation testing succeed.
-      - name: Publish API
+      # 🚀 Publish only after tests and mutation testing succeed.
+      - name: 🚀 Publish API
         run: >
           dotnet publish apps/api/api.csproj
           --configuration Release
           --no-restore
           --output "$RUNNER_TEMP/api-publish"
 
-      # Build the container from the repository root using the API Dockerfile.
-      - name: Build API Docker image
+      # 🐳 Build the container from the repository root using the API Dockerfile.
+      - name: 🐳 Build API Docker image
         run: docker build --file apps/api/Dockerfile --tag portfolio-api:ci .
 
-      # Retain available reports even when an earlier workflow step fails.
-      - name: Upload test and coverage reports
+      # 📦 Retain available reports even when an earlier workflow step fails.
+      - name: 📦 Upload test and coverage reports
         if: always()
         uses: actions/upload-artifact@v7
         with:

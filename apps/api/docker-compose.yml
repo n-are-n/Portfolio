@@ -1,29 +1,29 @@
 services:
   api:
-    # Build from the repository root so the Dockerfile can access shared files.
+    # 🏗️ Build from the repository root so the Dockerfile can access shared files.
     build:
       context: ../..
       dockerfile: apps/api/Dockerfile
 
-    # Run a small init process to forward signals and reap child processes.
+    # 🔄 Run a small init process to forward signals and reap child processes.
     init: true
 
-    # Restart after failures, unless the service was explicitly stopped.
+    # 🔁 Restart after failures, unless the service was explicitly stopped.
     restart: unless-stopped
 
-    # Allow the app time to shut down gracefully before Docker force-stops it.
+    # ⏱️ Allow the app time to shut down gracefully before Docker force-stops it.
     stop_grace_period: 30s
 
-    # Keep local development settings; override these for other environments.
+    # ⚙️ Keep local development settings; override these for other environments.
     environment:
       ASPNETCORE_ENVIRONMENT: Development
       ASPNETCORE_HTTP_PORTS: "8080"
 
-    # Override API_HOST_PORT when the default host port is already in use.
+    # 🔌 Override API_HOST_PORT when the default host port is already in use.
     ports:
       - "${API_HOST_PORT:-5017}:8080"
 
-    # Prevent unbounded container logs from consuming disk space.
+    # 📦 Prevent unbounded container logs from consuming disk space.
     logging:
       driver: local
       options:

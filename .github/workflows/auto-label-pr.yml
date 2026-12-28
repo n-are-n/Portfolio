@@ -17,7 +17,7 @@ jobs:
     steps:
 
       # ==========================================
-      # 1. BRANCH EVALUATION & AUTO-LABELING
+      # 1. 🏷️ BRANCH EVALUATION & AUTO-LABELING
       # ==========================================
       - name: 🔍 Evaluate Branch Name & Apply Label
         shell: pwsh
@@ -59,7 +59,7 @@ jobs:
           }
 
       # ==========================================
-      # 2. AUTO-ASSIGN REVIEWERS
+      # 2. 👤 AUTO-ASSIGN REVIEWERS
       # ==========================================
       - name: 👤 Assign Code Reviewers
         # 🎯 Only auto-assign reviewers when the PR is initially created
@@ -75,4 +75,4 @@ jobs:
           gh pr edit $env:PR_NUMBER --repo $env:GITHUB_REPOSITORY --add-reviewer "hariofficial"
 
           # 💡 For GitHub Organizations, you can also assign entire teams:
-          # gh pr edit $env:PR_NUMBER --repo $env:GITHUB_REPOSITORY --add-reviewer "your-org/backend-team"
+          # 💻 Example command: gh pr edit $env:PR_NUMBER --repo $env:GITHUB_REPOSITORY --add-reviewer "your-org/backend-team"

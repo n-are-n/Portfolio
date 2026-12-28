@@ -18,10 +18,10 @@ jobs:
     steps:
 
       # ==========================================
-      # 1. SEMANTIC PR TITLE VALIDATION
+      # 1. 🔍 SEMANTIC PR TITLE VALIDATION
       # ==========================================
       - name: 📝 Check PR Title
-        uses: amannn/action-semantic-pull-request@66e72920af32222769c386d81f89656ebcb6d6d5 # v6.1.4
+        uses: amannn/action-semantic-pull-request@66e72920af32222769c386d81f89656ebcb6d6d5 # 📌 v6.1.4
 
         env:
           # 🔑 GitHub authentication token

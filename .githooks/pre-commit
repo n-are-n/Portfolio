@@ -1,14 +1,14 @@
 #!/bin/sh
-# filepath: /Users/prasad/Source/Repos/Portfolio/.githooks/pre-commit
+# 📍 filepath: /Users/prasad/Source/Repos/Portfolio/.githooks/pre-commit
 
-# Stop on errors and unset variables; propagate failures through pipelines where supported.
+# 🛑 Stop on errors and unset variables; propagate failures through pipelines where supported.
 set -eu
 
-# Match the CLI environment used by CI.
+# ⚙️ Match the CLI environment used by CI.
 export DOTNET_CLI_TELEMETRY_OPTOUT=1
 export DOTNET_NOLOGO=true
 
-# Fail early with a clear message if required tools are unavailable.
+# 🔎 Fail early with a clear message if required tools are unavailable.
 for tool in git dotnet; do
     if ! command -v "$tool" >/dev/null 2>&1; then
         printf 'Error: required command not found: %s\n' "$tool" >&2
@@ -16,14 +16,14 @@ for tool in git dotnet; do
     fi
 done
 
-# Run from the repository root, regardless of the caller's current directory.
+# 📂 Run from the repository root, regardless of the caller's current directory.
 if ! repo_root=$(git rev-parse --show-toplevel 2>/dev/null); then
     printf 'Error: this hook must run inside a Git repository.\n' >&2
     exit 1
 fi
 cd "$repo_root"
 
-# Confirm expected inputs exist before invoking the .NET CLI.
+# ✅ Confirm expected inputs exist before invoking the .NET CLI.
 for required_file in Portfolio.slnx .runsettings apps/api/api.csproj; do
     if [ ! -f "$required_file" ]; then
         printf 'Error: required file not found: %s\n' "$required_file" >&2
@@ -31,10 +31,10 @@ for required_file in Portfolio.slnx .runsettings apps/api/api.csproj; do
     fi
 done
 
-# Build the temporary publish directory outside the repository.
+# 🏗️ Build the temporary publish directory outside the repository.
 publish_dir=$(mktemp -d "${TMPDIR:-/tmp}/portfolio-publish.XXXXXX")
 
-# Remove temporary output on success, failure, or interruption.
+# 🧹 Remove temporary output on success, failure, or interruption.
 cleanup() {
     status=$?
     trap - 0 HUP INT TERM
@@ -50,18 +50,18 @@ trap 'exit 129' HUP
 trap 'exit 130' INT
 trap 'exit 143' TERM
 
-# Restore once so both testing and publishing can safely skip their own restore.
+# 📦 Restore once so both testing and publishing can safely skip their own restore.
 printf '\n==> Restoring solution packages...\n'
 dotnet restore Portfolio.slnx --locked-mode
 
-# Run the configured test suite before attempting to publish.
+# 🧪 Run the configured test suite before attempting to publish.
 printf '\n==> Running Release tests...\n'
 dotnet test Portfolio.slnx \
     --configuration Release \
     --no-restore \
     --settings .runsettings
 
-# Verify the application can be published; output is discarded after the hook.
+# 📦 Verify the application can be published; output is discarded after the hook.
 printf '\n==> Verifying Release publish...\n'
 dotnet publish apps/api/api.csproj \
     --configuration Release \

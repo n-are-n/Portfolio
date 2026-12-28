@@ -1,12 +1,12 @@
-# Version-control metadata
+# 🔒 Version-control metadata
 .git/
 
-# .NET build outputs and local SDK files
+# 🏗️ .NET build outputs and local SDK files
 **/bin/
 **/obj/
 .dotnet/
 
-# IDE and operating-system files
+# 🖥️ IDE and operating-system files
 **/.vs/
 **/.idea/
 **/.DS_Store
@@ -14,17 +14,17 @@
 **/*.user
 **/*.suo
 
-# Frontend dependencies and generated output
+# 📦 Frontend dependencies and generated output
 **/node_modules/
 **/dist/
 
-# Application assets excluded from the build context
+# 🖼️ Application assets excluded from the build context
 Assets/
 
-# Generated reports and mutation-testing output
+# 📊 Generated reports and mutation-testing output
 Reports/
 StrykerOutput/
 **/StrykerOutput/
 
-# Environment files may contain local settings or secrets
+# 🔐 Environment files may contain local settings or secrets
 **/.env*

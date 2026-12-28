@@ -7,7 +7,7 @@ version: 2
 updates:
 
   # ==========================================
-  # 1. NET / NUGET DEPENDENCIES
+  # 1. 📦 .NET / NUGET DEPENDENCIES
   # ==========================================
   - package-ecosystem: "nuget"
     directory: "/"
@@ -33,7 +33,7 @@ updates:
       include: "scope"
 
   # ==========================================
-  # 2. GITHUB ACTIONS DEPENDENCIES
+  # 2. ⚙️ GITHUB ACTIONS DEPENDENCIES
   # ==========================================
   - package-ecosystem: "github-actions"
     directory: "/"
