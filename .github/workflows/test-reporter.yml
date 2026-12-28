@@ -5,6 +5,10 @@ on:
   pull_request:
     types: [opened, synchronize, reopened]
 
+concurrency:
+  group: test-reporter-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
 # 🔐 Security Permissions (Least Privilege)
 permissions:
   contents: read
@@ -16,6 +20,11 @@ jobs:
   test-and-report:
     name: 🧪 Run Tests & Report
     runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+      DOTNET_NOLOGO: "true"
 
     steps:
 
@@ -32,21 +41,31 @@ jobs:
           cache: true
           cache-dependency-path: '**/packages.lock.json'
 
-      - name: 🔧 Restore Local Tools
-        run: dotnet tool restore
+      - name: 📦 Restore Dependencies
+        id: restore
+        run: dotnet restore Portfolio.slnx --locked-mode
 
       # ==========================================
-      # 2. BUILD & TEST EXECUTION
+      # 2. TEST EXECUTION
       # ==========================================
-      - name: 🧹 Clean & Restore Dependencies
-        run: dotnet cake ./scripts/build.cake --target="Restore"
-
-      - name: 🏗️ Build Application
-        run: dotnet cake ./scripts/build.cake --target="Build" --exclusive
-
-      - name: 🧪 Execute Test Suite
+      - name: 🧪 Run Unit Tests
+        id: unit-tests
         continue-on-error: true
-        run: dotnet cake ./scripts/build.cake --target="Test" --exclusive
+        run: >
+          dotnet test tests/Portfolio.Api.UnitTests/Portfolio.Api.UnitTests.csproj
+          --configuration Release
+          --no-restore
+          --settings .runsettings
+
+      - name: 🧪 Run Integration Tests
+        id: integration-tests
+        if: ${{ !cancelled() && steps.restore.outcome == 'success' }}
+        continue-on-error: true
+        run: >
+          dotnet test tests/Portfolio.Api.IntegrationTests/Portfolio.Api.IntegrationTests.csproj
+          --configuration Release
+          --no-restore
+          --settings .runsettings
 
       # ==========================================
       # 3. TEST REPORTING
@@ -55,5 +74,20 @@ jobs:
         uses: EnricoMi/publish-unit-test-result-action@d0a4676d0e0b938bc201470d88276b7c74c712b3 # v2.24.0
         if: always()
         with:
-          files: "artifacts/TestResults/**/*.trx"
+          files: "testresults/**/*.trx"
           check_name: "🧪 Run Tests"
+
+      # Continue after failed tests so their TRX results can be published first.
+      - name: ❌ Fail if restore or tests failed
+        if: always()
+        env:
+          RESTORE_OUTCOME: ${{ steps.restore.outcome }}
+          UNIT_TESTS_OUTCOME: ${{ steps.unit-tests.outcome }}
+          INTEGRATION_TESTS_OUTCOME: ${{ steps.integration-tests.outcome }}
+        run: |
+          if [ "$RESTORE_OUTCOME" != "success" ] \
+            || [ "$UNIT_TESTS_OUTCOME" != "success" ] \
+            || [ "$INTEGRATION_TESTS_OUTCOME" != "success" ]; then
+            echo "::error::Restore or test execution failed."
+            exit 1
+          fi
