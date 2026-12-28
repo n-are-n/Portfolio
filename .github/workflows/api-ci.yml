@@ -91,7 +91,7 @@ jobs:
           import xml.etree.ElementTree as ET
 
           def report_for(suite):
-              directory = Path("Reports") / suite
+              directory = Path("testresults") / suite
               trx_files = list(directory.glob("*.trx"))
               if not trx_files:
                   return None, None, []
@@ -193,7 +193,7 @@ jobs:
         with:
           name: api-test-and-coverage-reports
           path: |
-            Reports/
+            testresults/
             StrykerOutput/reports/mutation-report.md
             StrykerOutput/reports/mutation-report.html
             StrykerOutput/reports/mutation-report.json

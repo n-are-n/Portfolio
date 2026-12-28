@@ -50,10 +50,9 @@
     <IsPackable>false</IsPackable>
     <RunSettingsFilePath>$(MSBuildThisFileDirectory).runsettings</RunSettingsFilePath>
 
-    <!-- Configure Coverlet to produce deterministic Cobertura reports. -->
+    <!-- Configure Coverlet to produce reports in every supported format. -->
     <CollectCoverage>true</CollectCoverage>
-    <CoverletOutputFormat>cobertura</CoverletOutputFormat>
-    <DeterministicReport>true</DeterministicReport>
+    <CoverletOutputFormat>json,lcov,opencover,cobertura,teamcity</CoverletOutputFormat>
     <UseSourceLink>true</UseSourceLink>
 
     <!-- Exclude non-application code from coverage calculations. -->
@@ -75,12 +74,12 @@
 
   <!-- Keep unit-test reports separate from integration-test reports. -->
   <PropertyGroup Condition="'$(MSBuildProjectName)' == 'Portfolio.Api.UnitTests'">
-    <VSTestResultsDirectory>$(MSBuildThisFileDirectory)Reports/Unit</VSTestResultsDirectory>
-    <CoverletOutput>$(MSBuildThisFileDirectory)Reports/Unit/</CoverletOutput>
+    <VSTestResultsDirectory>$(MSBuildThisFileDirectory)testresults/Unit</VSTestResultsDirectory>
+    <CoverletOutput>$(MSBuildThisFileDirectory)testresults/Unit/</CoverletOutput>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(MSBuildProjectName)' == 'Portfolio.Api.IntegrationTests'">
-    <VSTestResultsDirectory>$(MSBuildThisFileDirectory)Reports/Integration</VSTestResultsDirectory>
-    <CoverletOutput>$(MSBuildThisFileDirectory)Reports/Integration/</CoverletOutput>
+    <VSTestResultsDirectory>$(MSBuildThisFileDirectory)testresults/Integration</VSTestResultsDirectory>
+    <CoverletOutput>$(MSBuildThisFileDirectory)testresults/Integration/</CoverletOutput>
   </PropertyGroup>
 </Project>

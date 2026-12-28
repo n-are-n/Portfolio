@@ -11,8 +11,8 @@
     <!-- Treat an empty test run as a failure, especially useful in CI. -->
     <TreatNoTestsAsError>true</TreatNoTestsAsError>
 
-    <!-- Store test result files in the repository's Reports directory. -->
-    <ResultsDirectory>./Reports</ResultsDirectory>
+    <!-- Store test result files in the repository's testresults directory. -->
+    <ResultsDirectory>./testresults</ResultsDirectory>
   </RunConfiguration>
 
   <!-- Configure test result logging. -->
