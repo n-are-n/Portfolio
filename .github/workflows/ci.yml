@@ -5,9 +5,10 @@ on:
   pull_request:
   workflow_dispatch:
 
-# Grant the workflow only read access to repository contents.
+# Grant only the permissions needed to checkout code and publish test checks.
 permissions:
   contents: read
+  checks: write
 
 # Cancel older runs for the same branch or pull request.
 concurrency:
@@ -80,87 +81,14 @@ jobs:
             --output ../../StrykerOutput \
             2>&1 | tee ../../StrykerOutput/stryker-console.log
 
-      # Always summarize whatever reports were produced, including on test failures.
-      - name: Add test reports to job summary
-        if: always()
-        run: |
-          python3 - <<'PY'
-          import html
-          import os
-          from pathlib import Path
-          import xml.etree.ElementTree as ET
-
-          def report_for(suite):
-              directory = Path("testresults") / suite
-              trx_files = list(directory.glob("*.trx"))
-              if not trx_files:
-                  return None, []
-
-              # Use the newest TRX file if the test runner produced more than one.
-              trx_file = max(trx_files, key=lambda path: path.stat().st_mtime)
-              root = ET.parse(trx_file).getroot()
-              counters = next(
-                  (element for element in root.iter() if element.tag.endswith("Counters")),
-                  None,
-              )
-              if counters is None:
-                  raise RuntimeError(f"No test counters in {trx_file}")
-
-              attributes = counters.attrib
-              results = {
-                  "passed": int(attributes.get("passed", 0)),
-                  "failed": int(attributes.get("failed", 0)),
-                  "skipped": int(attributes.get("notExecuted", 0))
-                  + int(attributes.get("inconclusive", 0)),
-                  "total": int(attributes.get("total", 0)),
-              }
-              test_cases = [
-                  element
-                  for element in root.iter()
-                  if element.tag.endswith("UnitTestResult")
-              ]
-              return results, test_cases
-
-          def table_cell(value):
-              # Keep test names on one row and prevent Markdown table corruption.
-              value = html.escape(str(value), quote=False)
-              return value.replace("|", "&#124;").replace("\r", " ").replace("\n", " ")
-
-          summary = Path(os.environ["GITHUB_STEP_SUMMARY"])
-          with summary.open("a", encoding="utf-8") as output:
-              output.write("## API test results\n\n")
-
-              for suite, label in (("unit", "Unit"), ("integration", "Integration")):
-                  results, test_cases = report_for(suite)
-                  output.write(f"### {label} test report\n\n")
-                  if results is None:
-                      output.write("No TRX report was generated.\n\n")
-                      continue
-
-                  result = "Passed" if results["failed"] == 0 else "Failed"
-                  output.write(
-                      f"**Result:** {result} "
-                      f"({results['passed']} passed, {results['failed']} failed, "
-                      f"{results['skipped']} skipped; {results['total']} total)\n\n"
-                  )
-                  output.write("| Test case | Outcome |\n| --- | --- |\n")
-                  if test_cases:
-                      for test_case in test_cases:
-                          name = table_cell(test_case.get("testName", "Unnamed test"))
-                          outcome = table_cell(test_case.get("outcome", "Unknown"))
-                          output.write(f"| {name} | {outcome} |\n")
-                  else:
-                      output.write("| No test cases were reported | - |\n")
-                  output.write("\n")
-
-              # Include Stryker's Markdown report when mutation testing generated it.
-              mutation_report = Path("StrykerOutput/reports/mutation-report.md")
-              output.write("## Mutation test report\n\n")
-              if mutation_report.exists():
-                  output.write(mutation_report.read_text(encoding="utf-8-sig"))
-              else:
-                  output.write("No mutation report was generated.\n")
-          PY
+      # Publish unit test results before adding the unit coverage summary.
+      - name: 📊 Publish Unit Test Results
+        uses: EnricoMi/publish-unit-test-result-action@d0a4676d0e0b938bc201470d88276b7c74c712b3 # v2.24.0
+        if: ${{ always() && hashFiles('testresults/unit/**/*.trx') != '' }}
+        with:
+          files: "testresults/unit/**/*.trx"
+          check_name: "🧪 Unit Test Results"
+          comment_mode: off
 
       # Generate a detailed Markdown coverage report for unit tests.
       - name: 📈 Process Unit Test Coverage
@@ -177,14 +105,23 @@ jobs:
           fail_below_min: true
 
       - name: 📝 Write Unit Test Coverage to Job Summary
-        if: ${{ always() && hashFiles('testresults/unit/coverage.cobertura.xml') != '' }}
+        if: ${{ always() && steps.unit-coverage.outcome != 'skipped' }}
         run: |
-          echo "### 🧪 Unit Test Coverage" >> "$GITHUB_STEP_SUMMARY"
-          echo "" >> "$GITHUB_STEP_SUMMARY"
-          cat code-coverage-results.md >> "$GITHUB_STEP_SUMMARY"
-          echo "" >> "$GITHUB_STEP_SUMMARY"
-          echo "---" >> "$GITHUB_STEP_SUMMARY"
-          echo "" >> "$GITHUB_STEP_SUMMARY"
+          if [ -f code-coverage-results.md ]; then
+            echo "### 📈 Coverage" >> "$GITHUB_STEP_SUMMARY"
+            echo "" >> "$GITHUB_STEP_SUMMARY"
+            cat code-coverage-results.md >> "$GITHUB_STEP_SUMMARY"
+            echo "" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      # Publish integration test results before adding the integration coverage summary.
+      - name: 📊 Publish Integration Test Results
+        uses: EnricoMi/publish-unit-test-result-action@d0a4676d0e0b938bc201470d88276b7c74c712b3 # v2.24.0
+        if: ${{ always() && hashFiles('testresults/integration/**/*.trx') != '' }}
+        with:
+          files: "testresults/integration/**/*.trx"
+          check_name: "🔗 Integration Test Results"
+          comment_mode: off
 
       # Report integration coverage without enforcing a new threshold for it.
       - name: 📈 Process Integration Test Coverage
@@ -201,14 +138,26 @@ jobs:
           fail_below_min: false
 
       - name: 📝 Write Integration Test Coverage to Job Summary
-        if: ${{ always() && hashFiles('testresults/integration/coverage.cobertura.xml') != '' }}
+        if: ${{ always() && steps.integration-coverage.outcome != 'skipped' }}
         run: |
-          echo "### 🔗 Integration Test Coverage" >> "$GITHUB_STEP_SUMMARY"
+          if [ -f code-coverage-results.md ]; then
+            echo "### 📈 Coverage" >> "$GITHUB_STEP_SUMMARY"
+            echo "" >> "$GITHUB_STEP_SUMMARY"
+            cat code-coverage-results.md >> "$GITHUB_STEP_SUMMARY"
+            echo "" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      # Always include the mutation report after the test suites.
+      - name: Add Mutation Test Report to Job Summary
+        if: always()
+        run: |
+          echo "## Mutation Test Report" >> "$GITHUB_STEP_SUMMARY"
           echo "" >> "$GITHUB_STEP_SUMMARY"
-          cat code-coverage-results.md >> "$GITHUB_STEP_SUMMARY"
-          echo "" >> "$GITHUB_STEP_SUMMARY"
-          echo "---" >> "$GITHUB_STEP_SUMMARY"
-          echo "" >> "$GITHUB_STEP_SUMMARY"
+          if [ -f StrykerOutput/reports/mutation-report.md ]; then
+            cat StrykerOutput/reports/mutation-report.md >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "No mutation report was generated." >> "$GITHUB_STEP_SUMMARY"
+          fi
 
       # Publish only after tests and mutation testing succeed.
       - name: Publish API
