@@ -94,7 +94,7 @@ jobs:
               directory = Path("testresults") / suite
               trx_files = list(directory.glob("*.trx"))
               if not trx_files:
-                  return None, None, []
+                  return None, []
 
               # Use the newest TRX file if the test runner produced more than one.
               trx_file = max(trx_files, key=lambda path: path.stat().st_mtime)
@@ -105,15 +105,6 @@ jobs:
               )
               if counters is None:
                   raise RuntimeError(f"No test counters in {trx_file}")
-
-              coverage_file = directory / "coverage.cobertura.xml"
-              coverage = None
-              if coverage_file.exists():
-                  coverage_root = ET.parse(coverage_file).getroot()
-                  coverage = (
-                      f"{float(coverage_root.get('line-rate', 0)) * 100:.1f}%",
-                      f"{float(coverage_root.get('branch-rate', 0)) * 100:.1f}%",
-                  )
 
               attributes = counters.attrib
               results = {
@@ -128,7 +119,7 @@ jobs:
                   for element in root.iter()
                   if element.tag.endswith("UnitTestResult")
               ]
-              return results, coverage, test_cases
+              return results, test_cases
 
           def table_cell(value):
               # Keep test names on one row and prevent Markdown table corruption.
@@ -140,22 +131,18 @@ jobs:
               output.write("## API test results\n\n")
 
               for suite, label in (("unit", "Unit"), ("integration", "Integration")):
-                  results, coverage, test_cases = report_for(suite)
+                  results, test_cases = report_for(suite)
                   output.write(f"### {label} test report\n\n")
                   if results is None:
                       output.write("No TRX report was generated.\n\n")
                       continue
 
                   result = "Passed" if results["failed"] == 0 else "Failed"
-                  line_coverage, branch_coverage = coverage or ("-", "-")
                   output.write(
                       f"**Result:** {result} "
                       f"({results['passed']} passed, {results['failed']} failed, "
                       f"{results['skipped']} skipped; {results['total']} total)\n\n"
                   )
-                  output.write("| Coverage metric | Result |\n| --- | ---: |\n")
-                  output.write(f"| Line coverage | {line_coverage} |\n")
-                  output.write(f"| Branch coverage | {branch_coverage} |\n\n")
                   output.write("| Test case | Outcome |\n| --- | --- |\n")
                   if test_cases:
                       for test_case in test_cases:
@@ -173,6 +160,55 @@ jobs:
                   output.write(mutation_report.read_text(encoding="utf-8-sig"))
               else:
                   output.write("No mutation report was generated.\n")
+          PY
+
+      # Generate a detailed Markdown coverage report for unit tests.
+      - name: 📈 Process Unit Test Coverage
+        id: unit-coverage
+        uses: irongut/CodeCoverageSummary@51cc3a756ddcd398d447c044c02cb6aa83fdae95 # v1.3.0
+        if: ${{ always() && hashFiles('testresults/unit/coverage.cobertura.xml') != '' }}
+        with:
+          filename: "testresults/unit/coverage.cobertura.xml"
+          badge: true
+          format: markdown
+          output: both
+          indicators: true
+          thresholds: "50 75"
+          fail_below_min: true
+
+      - name: 📝 Write Unit Test Coverage to Job Summary
+        if: ${{ always() && hashFiles('testresults/unit/coverage.cobertura.xml') != '' }}
+        run: |
+          echo "### 🧪 Unit Test Coverage" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          cat code-coverage-results.md >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "---" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+
+      # Report integration coverage without enforcing a new threshold for it.
+      - name: 📈 Process Integration Test Coverage
+        id: integration-coverage
+        uses: irongut/CodeCoverageSummary@51cc3a756ddcd398d447c044c02cb6aa83fdae95 # v1.3.0
+        if: ${{ always() && hashFiles('testresults/integration/coverage.cobertura.xml') != '' }}
+        with:
+          filename: "testresults/integration/coverage.cobertura.xml"
+          badge: true
+          format: markdown
+          output: both
+          indicators: true
+          thresholds: "50 75"
+          fail_below_min: false
+
+      - name: 📝 Write Integration Test Coverage to Job Summary
+        if: ${{ always() && hashFiles('testresults/integration/coverage.cobertura.xml') != '' }}
+        run: |
+          echo "### 🔗 Integration Test Coverage" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          cat code-coverage-results.md >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "---" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
 
       # Publish only after tests and mutation testing succeed.
       - name: Publish API

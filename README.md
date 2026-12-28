@@ -32,9 +32,9 @@ git config core.hooksPath .githooks
 ```
 
 The hook blocks the commit if either command fails. Coverage is collected by
-the test projects. Set Coverlet's `Threshold` in `Directory.Build.props` to
-enforce a minimum; its current value is `0`, so coverage percentage alone
-does not block a commit.
+the test projects. The local hook does not enforce a coverage minimum because
+Coverlet's `Threshold` in `Directory.Build.props` is `0`; CI enforces at least
+50% unit-test line coverage and reports integration coverage without gating it.
 
 The Stryker dashboard API key is read from `STRYKER_DASHBOARD_API_KEY`; do not
 store it in the repository. Set it in your terminal or CI secrets, then run
