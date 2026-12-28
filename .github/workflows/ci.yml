@@ -33,13 +33,13 @@ jobs:
 
       # This workflow does not push commits, so the checkout token need not persist.
       - name: Check out repository
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
         with:
           persist-credentials: false
 
       # Use the SDK version selected by global.json.
       - name: Set up .NET
-        uses: actions/setup-dotnet@v5
+        uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
 
@@ -83,7 +83,7 @@ jobs:
 
       # Publish unit test results before adding the unit coverage summary.
       - name: 📊 Publish Unit Test Results
-        uses: EnricoMi/publish-unit-test-result-action@d0a4676d0e0b938bc201470d88276b7c74c712b3 # v2.24.0
+        uses: EnricoMi/publish-unit-test-result-action@da5b7be67623cd59bbbd1a0ce4f022050a55605f # v2.26.0
         if: ${{ always() && hashFiles('testresults/unit/**/*.trx') != '' }}
         with:
           files: "testresults/unit/**/*.trx"
@@ -116,7 +116,7 @@ jobs:
 
       # Publish integration test results before adding the integration coverage summary.
       - name: 📊 Publish Integration Test Results
-        uses: EnricoMi/publish-unit-test-result-action@d0a4676d0e0b938bc201470d88276b7c74c712b3 # v2.24.0
+        uses: EnricoMi/publish-unit-test-result-action@da5b7be67623cd59bbbd1a0ce4f022050a55605f # v2.26.0
         if: ${{ always() && hashFiles('testresults/integration/**/*.trx') != '' }}
         with:
           files: "testresults/integration/**/*.trx"
@@ -174,7 +174,7 @@ jobs:
       # Retain available reports even when an earlier workflow step fails.
       - name: Upload test and coverage reports
         if: always()
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: api-test-and-coverage-reports
           path: |
